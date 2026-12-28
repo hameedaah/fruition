@@ -2,7 +2,7 @@
 
 Fruition identifies one fruit in a photograph from 100 supported classes. Upload a JPEG, PNG or WebP, or take a photo with the camera. The interface shows three matches and lets you ask about the selected fruit. The confidence score describes a prediction. Dataset accuracy is measured separately.
 
-This is an experimental classifier. It always ranks known classes, even for unfamiliar objects. Never use a match to decide if something is edible. The bundled nutrition text and recipe ideas are general information and have not been medically reviewed.
+This is an experimental classifier. It always ranks known classes, even for unfamiliar objects. The bundled nutrition text and recipe ideas are general information and have not been medically reviewed.
 
 ## Model results
 
