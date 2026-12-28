@@ -69,6 +69,13 @@ try {
     await until(`chatMessages.lastElementChild.textContent === '${body.response}'`);
     assert.ok(await run("chatMessages.scrollWidth <= chatMessages.clientWidth"));
   }
+  const formatted = {response: "Genus *Vitis*. A **choking hazard**. 2 * 3 <b>plain</b> *"};
+  await run(`window.fetch = async () => Response.json(${JSON.stringify(formatted)});chatInput.value='*literal*';chatForm.requestSubmit()`);
+  await until("chatMessages.lastElementChild.querySelectorAll('strong').length === 2");
+  assert.equal(await run("chatMessages.lastElementChild.textContent"), "Genus Vitis. A choking hazard. 2 * 3 <b>plain</b> *");
+  assert.equal(await run("chatMessages.lastElementChild.querySelector('b') === null"), true);
+  assert.equal(await run("chatMessages.lastElementChild.previousElementSibling.textContent"), "*literal*");
+  assert.ok(await run("[...chatMessages.lastElementChild.querySelectorAll('strong')].every(s => Number(getComputedStyle(s).fontWeight) >= 700)"));
   await run("window.fetch=window.realFetch");
   await run("startCameraBtn.click()");
   await until("cameraStream.videoWidth>0");

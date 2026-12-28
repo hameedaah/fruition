@@ -125,7 +125,20 @@ el("uploadForm").onsubmit = async event => {
 function message(text, cls) {
   const p = document.createElement("p");
   p.className = cls;
-  p.textContent = text;
+  if (cls === "bot-msg") {
+    // Format paired asterisks without interpreting model output as HTML.
+    const emphasis = /(?<!\*)(\*{1,2})(?!\s)([^*\r\n]+?)(?<!\s)\1(?!\*)/g;
+    let start = 0;
+    for (const match of text.matchAll(emphasis)) {
+      const bold = document.createElement("strong");
+      bold.textContent = match[2];
+      p.append(text.slice(start, match.index), bold);
+      start = match.index + match[0].length;
+    }
+    p.append(text.slice(start));
+  } else {
+    p.textContent = text;
+  }
   const log = el("chatMessages");
   log.append(p);
   // Keep the start of longer answers in view.
