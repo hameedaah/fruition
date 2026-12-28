@@ -63,6 +63,13 @@ try {
   await until("!!document.querySelector('.bot-msg')");
   await call("Emulation.setDeviceMetricsOverride",{width:375,height:780,deviceScaleFactor:1,mobile:true});
   assert.ok(await run("document.documentElement.scrollWidth<=375"));
+  for (const source of ["local", "gemini"]) {
+    const body = {source, response: "Example reply from " + source};
+    await run(`window.fetch = async () => Response.json(${JSON.stringify(body)});chatInput.value='Another question';chatForm.requestSubmit()`);
+    await until(`chatMessages.lastElementChild.textContent === '${body.response}'`);
+    assert.ok(await run("chatMessages.scrollWidth <= chatMessages.clientWidth"));
+  }
+  await run("window.fetch=window.realFetch");
   await run("startCameraBtn.click()");
   await until("cameraStream.videoWidth>0");
   await run("captureBtn.click()");

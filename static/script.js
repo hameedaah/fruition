@@ -126,7 +126,11 @@ function message(text, cls) {
   const p = document.createElement("p");
   p.className = cls;
   p.textContent = text;
-  el("chatMessages").append(p);
+  const log = el("chatMessages");
+  log.append(p);
+  // Keep the start of longer answers in view.
+  const offset = p.getBoundingClientRect().top - log.getBoundingClientRect().top;
+  log.scrollTop += offset - 8;
 }
 el("chatForm").onsubmit = async event => {
   event.preventDefault();
@@ -138,7 +142,7 @@ el("chatForm").onsubmit = async event => {
   try {
     const data = await post("/chat", {headers: {"Content-Type":"application/json"},
       body: JSON.stringify({message: question, fruit})});
-    if (generation === current) message((data.source === "local" ? "Local guide ? " : "Gemini ? ") + data.response, "bot-msg");
+    if (generation === current) message(data.response, "bot-msg");
   } catch {
     if (generation === current) message("Unable to answer. Please try again.", "bot-msg");
   }
