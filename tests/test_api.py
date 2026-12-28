@@ -1,3 +1,6 @@
+import io
+import json
+from urllib.error import HTTPError
 import os
 import unittest
 from unittest.mock import patch
@@ -45,7 +48,7 @@ class TestAPI(unittest.TestCase):
         self.assertIn("first", client.post("/chat", json={"message":"hi"}).json()["response"])
 
     @patch.dict(os.environ, {"GOOGLE_API_KEY":"fake", "GEMINI_MODEL":"test"})
-    @patch("src.services.client", side_effect=TimeoutError)
+    @patch("src.services.urllib.request.build_opener", side_effect=TimeoutError)
     def test_chat_timeout(self, mock):
         reply = client.post("/chat", json={"fruit":"Apple", "message":"recipe"})
         self.assertIn("apple", reply.json()["response"])
@@ -81,12 +84,12 @@ class TestAPI(unittest.TestCase):
                     self.assertTrue(1 >= ranked[0][1] >= ranked[1][1] >= ranked[2][1] >= 0)
 
     @patch.dict(os.environ, {"GOOGLE_API_KEY":"fake", "GEMINI_MODEL":"test"})
-    @patch("src.services.client")
+    @patch("src.services.urllib.request.build_opener")
     def test_chat_bad_request(self, mock):
-        error = ValueError("sensitive error message")
-        error.code = 400
-        error.details = {"error":{"details":[{"reason":"API_KEY_INVALID"}]}}
-        mock.return_value.models.generate_content.side_effect = error
+        error = {"details":[{"reason":"API_KEY_INVALID"}]}
+        mock.return_value.open.side_effect = HTTPError(
+            "https://example.org", 400, "sensitive error message", {},
+            io.BytesIO(json.dumps({"error":error}).encode()))
         with self.assertLogs(level="WARNING") as logs:
             reply = client.post("/chat", json={"fruit":"Grape", "message":"how do I store this?"}).json()
         self.assertEqual(reply["source"], "local")
@@ -95,11 +98,20 @@ class TestAPI(unittest.TestCase):
         self.assertNotIn("sensitive", logs.output[0])
 
     @patch.dict(os.environ, {"GOOGLE_API_KEY":"fake", "GEMINI_MODEL":"test"})
-    @patch("src.services.client")
+    @patch("src.services.urllib.request.build_opener")
     def test_chat_success(self, mock):
-        mock.return_value.models.generate_content.return_value.text = "Example"
+        parts = [{"thought":True, "text":"hidden"}, {"text":"Exam"}, {"text":"ple"}]
+        payload = {"candidates":[{"content":{"parts":parts}}]}
+        mock.return_value.open.return_value = io.BytesIO(json.dumps(payload).encode())
         reply = client.post("/chat", json={"fruit":"Grape", "message":"How do I store this?"})
         self.assertEqual(reply.json(), {"response":"Example", "source":"gemini"})
+        request = mock.return_value.open.call_args.args[0]
+        self.assertEqual(request.get_method(), "POST")
+        self.assertEqual(request.full_url, "https://generativelanguage.googleapis.com/v1beta/models/test:generateContent")
+        self.assertEqual(request.get_header("X-goog-api-key"), "fake")
+        body = json.loads(request.data)
+        self.assertIn("Grape", body["systemInstruction"]["parts"][0]["text"])
+        self.assertEqual(body["contents"][0]["parts"][0]["text"], "How do I store this?")
 
     @patch.dict(os.environ, {"GOOGLE_API_KEY":""})
     def test_missing_storage_guidance(self):
@@ -107,15 +119,22 @@ class TestAPI(unittest.TestCase):
         self.assertIn("don't have local storage guidance", reply.json()["response"])
 
     @patch.dict(os.environ, {"GOOGLE_API_KEY":"fake", "GEMINI_MODEL":"test"})
-    @patch("src.services.client")
+    @patch("src.services.urllib.request.build_opener")
     def test_chat_message_only_error(self, mock):
-        error = ValueError()
-        error.code = 400
-        error.status = "INVALID_ARGUMENT"
-        error.message = "API key not valid. sensitive text"
-        error.details = {"error":{"message":error.message, "status":error.status}}
-        mock.return_value.models.generate_content.side_effect = error
+        error = {"status":"INVALID_ARGUMENT", "message":"API key not valid. sensitive text"}
+        mock.return_value.open.side_effect = HTTPError(
+            "https://example.org", 400, "sensitive error message", {},
+            io.BytesIO(json.dumps({"error":error}).encode()))
         with self.assertLogs(level="WARNING") as logs:
             client.post("/chat", json={"fruit":"Grape","message":"how do I store this?"})
         self.assertIn("reason=API_KEY_INVALID status=INVALID_ARGUMENT", logs.output[0])
         self.assertNotIn("sensitive", logs.output[0])
+
+    @patch.dict(os.environ, {"GOOGLE_API_KEY":"fake", "GEMINI_MODEL":"test"})
+    @patch("src.services.urllib.request.build_opener")
+    def test_chat_unusable_responses(self, mock):
+        for body in (b'{}', b'not json', b'{"candidates":[{"finishReason":"SAFETY"}]}'):
+            mock.return_value.open.return_value = io.BytesIO(body)
+            with self.assertLogs(level="WARNING"):
+                reply = client.post("/chat", json={"fruit":"Grape","message":"storage"})
+            self.assertEqual(reply.json()["source"], "local")
