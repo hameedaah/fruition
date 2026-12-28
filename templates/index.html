@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fruition · Fruit classifier</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/script.js"></script>
+</head>
+<body>
+  <main>
+    <section id="formContainer">
+      <h1>🍓 Fruition</h1>
+      <form id="uploadForm" enctype="multipart/form-data">
+        <p>Photograph one fruit in good light.</p>
+        <video id="cameraStream" autoplay muted playsinline hidden></video>
+        <button type="button" id="startCameraBtn">Use camera</button>
+        <button type="button" id="captureBtn" hidden>Capture</button>
+        <input type="file" name="file" id="fileInput" accept="image/*">
+        <label for="fileInput">Choose an image</label>
+        <img id="imagePreview" alt="Selected fruit" hidden>
+        <p id="fileStatus" role="status"></p>
+        <button type="submit" id="submitBtn">Identify fruit</button>
+      </form>
+    </section>
+    <section id="resultContainer" hidden aria-live="polite">
+      <h2 id="resultText"></h2>
+      <strong id="percent"></strong>
+      <p id="alternatives"></p>
+      <p id="full_details"></p>
+      <small>Matches can be wrong. Never rely on a photo to decide if something is safe to eat.</small>
+      <form id="chatForm">
+        <label for="chatInput">Ask Fruition about this match</label>
+        <div id="chatMessages" role="log"></div>
+        <input id="chatInput" maxlength="600" placeholder="Try “similar fruits” or “smoothie recipe”" required>
+        <button type="submit">Ask</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

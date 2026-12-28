@@ -1,0 +1,14 @@
+data/
+runs/
+.venv/
+.env*
+**/__pycache__/
+model/*.h5
+notebooks/
+training/
+tests/
+test_images/
+reports/
+static/man.jpg
+static/fruits-walk.gif
+*.log

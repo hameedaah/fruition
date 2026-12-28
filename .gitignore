@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.vercel/
+data/
+*.log
+.pytest_cache/
+runs/
+# Local historical checkpoint and unused media
+model/fruit_classifier_model.h5
+static/man.jpg
+static/fruits-walk.gif

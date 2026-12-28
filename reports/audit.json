@@ -1,0 +1,12 @@
+{
+  "counts": {
+    "train": 29212,
+    "valid": 7632,
+    "test": 4862
+  },
+  "invalid": 0,
+  "exact_repeats": 139,
+  "cross_split_hash_groups": 1114,
+  "conflicting_rows": 888,
+  "split_sha256": "c1b88d2c0d68d8969910135edfd87a6d621d9f8fe63e04b39ee09e0acd412e53"
+}

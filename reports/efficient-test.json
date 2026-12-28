@@ -1,0 +1,629 @@
+{
+  "summary": {
+    "top1": 0.7206910736322502,
+    "top3": 0.8778280542986425,
+    "top5": 0.920814479638009,
+    "samples": 4862,
+    "macro_f1": 0.713987622887753,
+    "ece": 0.01448238447173687,
+    "temperature": 1.337824463621798,
+    "threshold": 0.65,
+    "coverage": 0.6065405183052242,
+    "accepted_accuracy": 0.897931502204137
+  },
+  "classes": {
+    "Abiu": {
+      "precision": 0.7142857142857143,
+      "recall": 0.8,
+      "f1-score": 0.7547169811320755,
+      "support": 50.0
+    },
+    "Acai": {
+      "precision": 0.6666666666666666,
+      "recall": 0.76,
+      "f1-score": 0.7102803738317757,
+      "support": 50.0
+    },
+    "Acerola": {
+      "precision": 0.6976744186046512,
+      "recall": 0.6,
+      "f1-score": 0.6451612903225806,
+      "support": 50.0
+    },
+    "Ackee": {
+      "precision": 0.8085106382978723,
+      "recall": 0.76,
+      "f1-score": 0.7835051546391752,
+      "support": 50.0
+    },
+    "Ambarella": {
+      "precision": 0.5142857142857142,
+      "recall": 0.375,
+      "f1-score": 0.43373493975903615,
+      "support": 48.0
+    },
+    "Apple": {
+      "precision": 0.625,
+      "recall": 0.7142857142857143,
+      "f1-score": 0.6666666666666666,
+      "support": 49.0
+    },
+    "Apricot": {
+      "precision": 0.5272727272727272,
+      "recall": 0.6041666666666666,
+      "f1-score": 0.5631067961165048,
+      "support": 48.0
+    },
+    "Avocado": {
+      "precision": 0.8958333333333334,
+      "recall": 0.86,
+      "f1-score": 0.8775510204081632,
+      "support": 50.0
+    },
+    "Banana": {
+      "precision": 1.0,
+      "recall": 0.92,
+      "f1-score": 0.9583333333333334,
+      "support": 50.0
+    },
+    "Barbadine": {
+      "precision": 0.5849056603773585,
+      "recall": 0.7045454545454546,
+      "f1-score": 0.6391752577319587,
+      "support": 44.0
+    },
+    "Barberry": {
+      "precision": 0.6538461538461539,
+      "recall": 0.68,
+      "f1-score": 0.6666666666666666,
+      "support": 50.0
+    },
+    "Betel_Nut": {
+      "precision": 0.625,
+      "recall": 0.6,
+      "f1-score": 0.6122448979591837,
+      "support": 50.0
+    },
+    "Bitter_Gourd": {
+      "precision": 0.7818181818181819,
+      "recall": 0.86,
+      "f1-score": 0.819047619047619,
+      "support": 50.0
+    },
+    "Black_Berry": {
+      "precision": 0.5306122448979592,
+      "recall": 0.5306122448979592,
+      "f1-score": 0.5306122448979592,
+      "support": 49.0
+    },
+    "Black_Mullberry": {
+      "precision": 0.6666666666666666,
+      "recall": 0.7346938775510204,
+      "f1-score": 0.6990291262135923,
+      "support": 49.0
+    },
+    "Brazil_Nut": {
+      "precision": 0.8367346938775511,
+      "recall": 0.82,
+      "f1-score": 0.8282828282828283,
+      "support": 50.0
+    },
+    "Camu_Camu": {
+      "precision": 0.7547169811320755,
+      "recall": 0.8,
+      "f1-score": 0.7766990291262136,
+      "support": 50.0
+    },
+    "Cashew": {
+      "precision": 0.8695652173913043,
+      "recall": 0.8,
+      "f1-score": 0.8333333333333334,
+      "support": 50.0
+    },
+    "Cempedak": {
+      "precision": 0.7924528301886793,
+      "recall": 0.84,
+      "f1-score": 0.8155339805825242,
+      "support": 50.0
+    },
+    "Chenet": {
+      "precision": 0.6029411764705882,
+      "recall": 0.8367346938775511,
+      "f1-score": 0.7008547008547008,
+      "support": 49.0
+    },
+    "Cherimoya": {
+      "precision": 0.6341463414634146,
+      "recall": 0.5416666666666666,
+      "f1-score": 0.5842696629213483,
+      "support": 48.0
+    },
+    "Chico": {
+      "precision": 0.5227272727272727,
+      "recall": 0.48936170212765956,
+      "f1-score": 0.5054945054945055,
+      "support": 47.0
+    },
+    "Chokeberry": {
+      "precision": 0.8163265306122449,
+      "recall": 0.8,
+      "f1-score": 0.8080808080808081,
+      "support": 50.0
+    },
+    "Cluster_Fig": {
+      "precision": 0.717948717948718,
+      "recall": 0.5714285714285714,
+      "f1-score": 0.6363636363636364,
+      "support": 49.0
+    },
+    "Coconut": {
+      "precision": 0.8222222222222222,
+      "recall": 0.74,
+      "f1-score": 0.7789473684210526,
+      "support": 50.0
+    },
+    "Corn_Kernel": {
+      "precision": 0.9615384615384616,
+      "recall": 1.0,
+      "f1-score": 0.9803921568627451,
+      "support": 50.0
+    },
+    "Cranberry": {
+      "precision": 0.6444444444444445,
+      "recall": 0.58,
+      "f1-score": 0.6105263157894737,
+      "support": 50.0
+    },
+    "Cupuacu": {
+      "precision": 0.8478260869565217,
+      "recall": 0.8297872340425532,
+      "f1-score": 0.8387096774193549,
+      "support": 47.0
+    },
+    "Custard_Apple": {
+      "precision": 0.3392857142857143,
+      "recall": 0.4523809523809524,
+      "f1-score": 0.3877551020408163,
+      "support": 42.0
+    },
+    "Damson": {
+      "precision": 0.7192982456140351,
+      "recall": 0.8367346938775511,
+      "f1-score": 0.7735849056603774,
+      "support": 49.0
+    },
+    "Dewberry": {
+      "precision": 0.5434782608695652,
+      "recall": 0.5102040816326531,
+      "f1-score": 0.5263157894736842,
+      "support": 49.0
+    },
+    "Dragonfruit": {
+      "precision": 0.9333333333333333,
+      "recall": 0.84,
+      "f1-score": 0.8842105263157894,
+      "support": 50.0
+    },
+    "Durian": {
+      "precision": 0.9607843137254902,
+      "recall": 1.0,
+      "f1-score": 0.98,
+      "support": 49.0
+    },
+    "Eggplant": {
+      "precision": 0.8979591836734694,
+      "recall": 0.8979591836734694,
+      "f1-score": 0.8979591836734694,
+      "support": 49.0
+    },
+    "Elderberry": {
+      "precision": 0.7659574468085106,
+      "recall": 0.72,
+      "f1-score": 0.7422680412371134,
+      "support": 50.0
+    },
+    "Emblic": {
+      "precision": 0.717391304347826,
+      "recall": 0.673469387755102,
+      "f1-score": 0.6947368421052632,
+      "support": 49.0
+    },
+    "Feijoa": {
+      "precision": 0.6666666666666666,
+      "recall": 0.72,
+      "f1-score": 0.6923076923076923,
+      "support": 50.0
+    },
+    "Fig": {
+      "precision": 0.8367346938775511,
+      "recall": 0.8367346938775511,
+      "f1-score": 0.8367346938775511,
+      "support": 49.0
+    },
+    "Finger_Lime": {
+      "precision": 0.92,
+      "recall": 0.92,
+      "f1-score": 0.92,
+      "support": 50.0
+    },
+    "Gooseberry": {
+      "precision": 0.717391304347826,
+      "recall": 0.673469387755102,
+      "f1-score": 0.6947368421052632,
+      "support": 49.0
+    },
+    "Goumi": {
+      "precision": 0.6666666666666666,
+      "recall": 0.68,
+      "f1-score": 0.6732673267326733,
+      "support": 50.0
+    },
+    "Grape": {
+      "precision": 0.7058823529411765,
+      "recall": 0.72,
+      "f1-score": 0.7128712871287128,
+      "support": 50.0
+    },
+    "Grapefruit": {
+      "precision": 0.6730769230769231,
+      "recall": 0.7,
+      "f1-score": 0.6862745098039216,
+      "support": 50.0
+    },
+    "Greengage": {
+      "precision": 0.6,
+      "recall": 0.6122448979591837,
+      "f1-score": 0.6060606060606061,
+      "support": 49.0
+    },
+    "Grenadilla": {
+      "precision": 0.6511627906976745,
+      "recall": 0.56,
+      "f1-score": 0.6021505376344086,
+      "support": 50.0
+    },
+    "Guava": {
+      "precision": 0.7045454545454546,
+      "recall": 0.6595744680851063,
+      "f1-score": 0.6813186813186813,
+      "support": 47.0
+    },
+    "Hard_Kiwi": {
+      "precision": 0.6666666666666666,
+      "recall": 0.6,
+      "f1-score": 0.631578947368421,
+      "support": 50.0
+    },
+    "Hawthorn": {
+      "precision": 0.5094339622641509,
+      "recall": 0.54,
+      "f1-score": 0.5242718446601942,
+      "support": 50.0
+    },
+    "Hog_Plum": {
+      "precision": 0.3333333333333333,
+      "recall": 0.3191489361702128,
+      "f1-score": 0.32608695652173914,
+      "support": 47.0
+    },
+    "Horned_Melon": {
+      "precision": 0.9423076923076923,
+      "recall": 0.98,
+      "f1-score": 0.9607843137254902,
+      "support": 50.0
+    },
+    "Indian_Strawberry": {
+      "precision": 0.3333333333333333,
+      "recall": 0.23529411764705882,
+      "f1-score": 0.27586206896551724,
+      "support": 34.0
+    },
+    "Jaboticaba": {
+      "precision": 0.7884615384615384,
+      "recall": 0.82,
+      "f1-score": 0.803921568627451,
+      "support": 50.0
+    },
+    "Jackfruit": {
+      "precision": 0.8936170212765957,
+      "recall": 0.84,
+      "f1-score": 0.865979381443299,
+      "support": 50.0
+    },
+    "Jalapeno": {
+      "precision": 0.9387755102040817,
+      "recall": 0.92,
+      "f1-score": 0.9292929292929293,
+      "support": 50.0
+    },
+    "Jamaica_Cherry": {
+      "precision": 0.6470588235294118,
+      "recall": 0.66,
+      "f1-score": 0.6534653465346535,
+      "support": 50.0
+    },
+    "Jambul": {
+      "precision": 0.7755102040816326,
+      "recall": 0.76,
+      "f1-score": 0.7676767676767676,
+      "support": 50.0
+    },
+    "Jocote": {
+      "precision": 0.5365853658536586,
+      "recall": 0.5,
+      "f1-score": 0.5176470588235295,
+      "support": 44.0
+    },
+    "Jujube": {
+      "precision": 0.5,
+      "recall": 0.46,
+      "f1-score": 0.4791666666666667,
+      "support": 50.0
+    },
+    "Kaffir_Lime": {
+      "precision": 0.8461538461538461,
+      "recall": 0.88,
+      "f1-score": 0.8627450980392157,
+      "support": 50.0
+    },
+    "Kumquat": {
+      "precision": 0.5897435897435898,
+      "recall": 0.46,
+      "f1-score": 0.5168539325842697,
+      "support": 50.0
+    },
+    "Lablab": {
+      "precision": 0.8235294117647058,
+      "recall": 0.84,
+      "f1-score": 0.8316831683168316,
+      "support": 50.0
+    },
+    "Langsat": {
+      "precision": 0.8409090909090909,
+      "recall": 0.74,
+      "f1-score": 0.7872340425531915,
+      "support": 50.0
+    },
+    "Longan": {
+      "precision": 0.7884615384615384,
+      "recall": 0.82,
+      "f1-score": 0.803921568627451,
+      "support": 50.0
+    },
+    "Mabolo": {
+      "precision": 0.6666666666666666,
+      "recall": 0.6938775510204082,
+      "f1-score": 0.68,
+      "support": 49.0
+    },
+    "Malay_Apple": {
+      "precision": 0.4230769230769231,
+      "recall": 0.5365853658536586,
+      "f1-score": 0.4731182795698925,
+      "support": 41.0
+    },
+    "Mandarine": {
+      "precision": 0.6140350877192983,
+      "recall": 0.7,
+      "f1-score": 0.6542056074766355,
+      "support": 50.0
+    },
+    "Mango": {
+      "precision": 0.7142857142857143,
+      "recall": 0.6,
+      "f1-score": 0.6521739130434783,
+      "support": 50.0
+    },
+    "Mangosteen": {
+      "precision": 0.7884615384615384,
+      "recall": 0.8367346938775511,
+      "f1-score": 0.8118811881188119,
+      "support": 49.0
+    },
+    "Medlar": {
+      "precision": 0.7192982456140351,
+      "recall": 0.82,
+      "f1-score": 0.7663551401869159,
+      "support": 50.0
+    },
+    "Mock_Strawberry": {
+      "precision": 0.425,
+      "recall": 0.4594594594594595,
+      "f1-score": 0.44155844155844154,
+      "support": 37.0
+    },
+    "Morinda": {
+      "precision": 0.8431372549019608,
+      "recall": 0.8775510204081632,
+      "f1-score": 0.86,
+      "support": 49.0
+    },
+    "Mountain_Soursop": {
+      "precision": 0.723404255319149,
+      "recall": 0.723404255319149,
+      "f1-score": 0.723404255319149,
+      "support": 47.0
+    },
+    "Oil_Palm": {
+      "precision": 0.7592592592592593,
+      "recall": 0.82,
+      "f1-score": 0.7884615384615384,
+      "support": 50.0
+    },
+    "Olive": {
+      "precision": 0.5925925925925926,
+      "recall": 0.6530612244897959,
+      "f1-score": 0.6213592233009708,
+      "support": 49.0
+    },
+    "Otaheite_Apple": {
+      "precision": 0.375,
+      "recall": 0.35294117647058826,
+      "f1-score": 0.36363636363636365,
+      "support": 34.0
+    },
+    "Papaya": {
+      "precision": 0.6458333333333334,
+      "recall": 0.6595744680851063,
+      "f1-score": 0.6526315789473685,
+      "support": 47.0
+    },
+    "Passion_Fruit": {
+      "precision": 0.7608695652173914,
+      "recall": 0.7291666666666666,
+      "f1-score": 0.7446808510638298,
+      "support": 48.0
+    },
+    "Pawpaw": {
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1-score": 0.5,
+      "support": 46.0
+    },
+    "Pea": {
+      "precision": 0.8518518518518519,
+      "recall": 0.9387755102040817,
+      "f1-score": 0.8932038834951457,
+      "support": 49.0
+    },
+    "Pineapple": {
+      "precision": 0.9795918367346939,
+      "recall": 0.96,
+      "f1-score": 0.9696969696969697,
+      "support": 50.0
+    },
+    "Plumcot": {
+      "precision": 0.5918367346938775,
+      "recall": 0.6041666666666666,
+      "f1-score": 0.5979381443298969,
+      "support": 48.0
+    },
+    "Pomegranate": {
+      "precision": 0.7142857142857143,
+      "recall": 0.9,
+      "f1-score": 0.7964601769911505,
+      "support": 50.0
+    },
+    "Prikly_Pear": {
+      "precision": 0.9090909090909091,
+      "recall": 0.8,
+      "f1-score": 0.851063829787234,
+      "support": 50.0
+    },
+    "Quince": {
+      "precision": 0.6727272727272727,
+      "recall": 0.74,
+      "f1-score": 0.7047619047619048,
+      "support": 50.0
+    },
+    "Rambutan": {
+      "precision": 0.9411764705882353,
+      "recall": 0.96,
+      "f1-score": 0.9504950495049505,
+      "support": 50.0
+    },
+    "Raspberry": {
+      "precision": 0.8163265306122449,
+      "recall": 0.8163265306122449,
+      "f1-score": 0.8163265306122449,
+      "support": 49.0
+    },
+    "Redcurrant": {
+      "precision": 0.8571428571428571,
+      "recall": 0.72,
+      "f1-score": 0.782608695652174,
+      "support": 50.0
+    },
+    "Rose_Hip": {
+      "precision": 0.5769230769230769,
+      "recall": 0.625,
+      "f1-score": 0.6,
+      "support": 48.0
+    },
+    "Rose_Leaf_Bramble": {
+      "precision": 0.6964285714285714,
+      "recall": 0.8297872340425532,
+      "f1-score": 0.7572815533980582,
+      "support": 47.0
+    },
+    "Salak": {
+      "precision": 0.9347826086956522,
+      "recall": 0.86,
+      "f1-score": 0.8958333333333334,
+      "support": 50.0
+    },
+    "Santol": {
+      "precision": 0.66,
+      "recall": 0.66,
+      "f1-score": 0.66,
+      "support": 50.0
+    },
+    "Sapodilla": {
+      "precision": 0.6739130434782609,
+      "recall": 0.6458333333333334,
+      "f1-score": 0.6595744680851063,
+      "support": 48.0
+    },
+    "Sea_Buckthorn": {
+      "precision": 0.9019607843137255,
+      "recall": 0.9387755102040817,
+      "f1-score": 0.92,
+      "support": 49.0
+    },
+    "Strawberry_Guava": {
+      "precision": 0.8125,
+      "recall": 0.5306122448979592,
+      "f1-score": 0.6419753086419753,
+      "support": 49.0
+    },
+    "Sugar_Apple": {
+      "precision": 0.6410256410256411,
+      "recall": 0.5319148936170213,
+      "f1-score": 0.5813953488372093,
+      "support": 47.0
+    },
+    "Taxus_Baccata": {
+      "precision": 0.9411764705882353,
+      "recall": 0.96,
+      "f1-score": 0.9504950495049505,
+      "support": 50.0
+    },
+    "Ugli_Fruit": {
+      "precision": 0.76,
+      "recall": 0.76,
+      "f1-score": 0.76,
+      "support": 50.0
+    },
+    "White_Currant": {
+      "precision": 0.9,
+      "recall": 0.9,
+      "f1-score": 0.9,
+      "support": 50.0
+    },
+    "Yali_Pear": {
+      "precision": 0.8627450980392157,
+      "recall": 0.88,
+      "f1-score": 0.8712871287128713,
+      "support": 50.0
+    },
+    "Yellow_Plum": {
+      "precision": 0.575,
+      "recall": 0.46938775510204084,
+      "f1-score": 0.5168539325842697,
+      "support": 49.0
+    },
+    "accuracy": 0.7206910736322502,
+    "macro avg": {
+      "precision": 0.7171087058981717,
+      "recall": 0.715324331872343,
+      "f1-score": 0.713987622887753,
+      "support": 4862.0
+    },
+    "weighted avg": {
+      "precision": 0.7226544019731885,
+      "recall": 0.7206910736322502,
+      "f1-score": 0.7194763487955699,
+      "support": 4862.0
+    }
+  }
+}
