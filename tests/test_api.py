@@ -85,7 +85,7 @@ class TestAPI(unittest.TestCase):
     def test_chat_bad_request(self, mock):
         error = ValueError("sensitive error message")
         error.code = 400
-        error.response_json = {"error":{"details":[{"reason":"API_KEY_INVALID"}]}}
+        error.details = {"error":{"details":[{"reason":"API_KEY_INVALID"}]}}
         mock.return_value.models.generate_content.side_effect = error
         with self.assertLogs(level="WARNING") as logs:
             reply = client.post("/chat", json={"fruit":"Grape", "message":"how do I store this?"}).json()
@@ -105,3 +105,17 @@ class TestAPI(unittest.TestCase):
     def test_missing_storage_guidance(self):
         reply = client.post("/chat", json={"fruit":"Mango", "message":"how do I store this?"})
         self.assertIn("don't have local storage guidance", reply.json()["response"])
+
+    @patch.dict(os.environ, {"GOOGLE_API_KEY":"fake", "GEMINI_MODEL":"test"})
+    @patch("src.services.client")
+    def test_chat_message_only_error(self, mock):
+        error = ValueError()
+        error.code = 400
+        error.status = "INVALID_ARGUMENT"
+        error.message = "API key not valid. sensitive text"
+        error.details = {"error":{"message":error.message, "status":error.status}}
+        mock.return_value.models.generate_content.side_effect = error
+        with self.assertLogs(level="WARNING") as logs:
+            client.post("/chat", json={"fruit":"Grape","message":"how do I store this?"})
+        self.assertIn("reason=API_KEY_INVALID status=INVALID_ARGUMENT", logs.output[0])
+        self.assertNotIn("sensitive", logs.output[0])

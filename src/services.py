@@ -63,13 +63,30 @@ def answer(name, question):
         logging.warning("Gemini returned no text")
     except Exception as exc:
         # Avoid logging provider messages, keys or user questions.
-        payload = getattr(exc, "response_json", None)
-        error = payload.get("error") if isinstance(payload, dict) else None
+        payload = getattr(exc, "details", None)
+        error = payload.get("error", payload) if isinstance(payload, dict) else None
         items = error.get("details") if isinstance(error, dict) else None
         reason = next((d["reason"] for d in (items if isinstance(items, list) else [])
                        if isinstance(d, dict) and isinstance(d.get("reason"), str)
                        and re.fullmatch("[A-Z_]{1,64}", d["reason"])), "UNKNOWN")
+        status = getattr(exc, "status", None)
+        if not isinstance(status, str) or not re.fullmatch("[A-Z_]{1,64}", status):
+            status = "-"
+        if reason == "UNKNOWN":
+            # Some 400 responses contain only a message. Log a fixed category.
+            message = str(getattr(exc, "message", "")).lower()
+            for phrase, category in (
+                ("api key not valid", "API_KEY_INVALID"),
+                ("api key expired", "API_KEY_EXPIRED"),
+                ("user location", "LOCATION_RESTRICTION"),
+                ("free tier", "FREE_TIER_RESTRICTION"),
+                ("billing", "BILLING"),
+                ("invalid json payload", "INVALID_PAYLOAD"),
+            ):
+                if phrase in message:
+                    reason = category
+                    break
         code = getattr(exc, "code", None)
-        logging.warning("Gemini request failed: %s HTTP=%s reason=%s",
-                        type(exc).__name__, code if isinstance(code, int) else "-", reason)
+        logging.warning("Gemini request failed: %s HTTP=%s reason=%s status=%s",
+                        type(exc).__name__, code if isinstance(code, int) else "-", reason, status)
     return fallback
