@@ -1,77 +1,260 @@
-# 🍓 Fruition
+# Fruition
 
-Fruition identifies one fruit in a photograph from 100 supported classes. Upload a JPEG, PNG or WebP, or take a photo with the camera. The interface shows three matches and lets you ask about the selected fruit. The confidence score describes a prediction. Dataset accuracy is measured separately.
+**AI-powered fruit recognition and interactive nutritional information**
 
-This is an experimental classifier. It always ranks known classes, even for unfamiliar objects. The bundled nutrition text and recipe ideas are general information and have not been medically reviewed.
+Fruition is a computer vision application that identifies fruits from photographs across 100 supported classes. It combines transfer learning, lightweight ONNX inference and a Google Gemini-powered conversational assistant to make fruit recognition interactive and accessible through a web browser.
 
-## Model results
+Users can upload an image or capture one with their camera, review the top three predictions and ask follow-up questions about the selected fruit. A local reference database provides information and recipe suggestions when generative AI is unavailable.
 
-The app defaults to EfficientNetB0. The selected checkpoint minimised validation loss. All new results use the [audited dataset](reports/audit.json) with 29,212 training, 7,632 validation and 4,862 held-out images.
+**Deployment:** [Live application](https://fruition-nine.vercel.app/)
+
+## Model performance
 
 | Model | Validation top-1 | Held-out top-1 | Held-out top-3 | ONNX size |
-| --- | ---: | ---: | ---: | ---: |
-| [Archived CNN](reports/baseline-test.json) | 55.36% | 34.94% | 55.99% | 26.17 MB |
-| [MobileNetV3Small](reports/mobile-valid.json) | 63.30% | Unmeasured | Unmeasured | 3.95 MB |
-| [EfficientNetB0](reports/efficient-test.json) | 72.04% | **72.07%** | **87.78%** | 16.54 MB |
+|---|---:|---:|---:|---:|
+| Archived CNN | 55.36% | 34.94% | 55.99% | 26.17 MB |
+| MobileNetV3Small | 63.30% | Not evaluated | Not evaluated | 3.95 MB |
+| **EfficientNetB0** | **72.04%** | **72.07%** | **87.78%** | **16.54 MB** |
 
-The selected classifier improved top-1 accuracy by 37.12 percentage points over the archived model on these same held-out records. Only the winning transfer model was evaluated on the external split. The original project's reuse of this public split limits its independence. These scores do not measure performance on new phone photos.
+EfficientNetB0 powers the deployed application. It was selected using validation loss, then evaluated on the held-out dataset. Compared with the archived CNN on the same held-out records, it improved top-1 accuracy by approximately **37.1 percentage points**.
 
-The 65% confidence threshold accepted 60.65% of evaluation images. Among these, 89.79% were correct. Lower scores show a tentative guess. See the [model card](reports/MODEL_CARD.md) for limitations and [local timing](reports/benchmark.json) for CPU measurements.
+The evaluation used an audited dataset comprising 29,212 training, 7,632 validation and 4,862 held-out images. Only the selected transfer-learning model was evaluated on the held-out split.
+
+At the calibrated 65% confidence threshold, the classifier accepted 60.65% of evaluation images, with 89.79% accuracy among those accepted predictions. Predictions below this threshold are presented as tentative matches. Confidence is not the same as measured classification accuracy.
+
+## Features
+
+- Classify fruit images across 100 supported categories.
+- Upload JPEG, PNG or WebP images, or capture a photograph using a device camera.
+- View the top three predicted classes and calibrated confidence scores.
+- Ask context-aware questions using Google Gemini.
+- Access local fruit information and recipe suggestions without depending on the Gemini API.
+- Run efficient CPU inference using an exported ONNX model.
+
+## Application preview
+
+<!-- Add actual application screenshots below after uploading them to docs/images/. -->
+
+## Technology stack
+
+| Technology | Purpose |
+|---|---|
+| Python and FastAPI | API and application logic |
+| Jinja2, HTML, CSS and JavaScript | Web interface |
+| EfficientNetB0 and MobileNetV3Small | Pretrained feature extractors for model comparison |
+| ONNX Runtime | CPU inference |
+| Pillow | Image decoding, orientation handling and resizing |
+| Google Gemini | Context-aware generative AI conversations |
+| Vercel | Application deployment |
+
+## System architecture
+
+```mermaid
+flowchart TD
+    A[Browser: camera or image upload] --> B[FastAPI application]
+    B --> C[Pillow image preprocessing]
+    C --> D[ONNX Runtime: EfficientNetB0]
+    D --> E[Top-three predictions and calibrated confidence]
+    E --> F[Jinja2 web interface]
+    F --> G[Context-aware chat request]
+    G --> H[Google Gemini]
+    G --> I[Local fruit reference data]
+    H --> F
+    I --> F
+```
+
+The selected fruit label and chat message are sent to Google Gemini when generative chat is enabled. Uploaded photographs are processed by the FastAPI inference pipeline and are not sent to Gemini.
+
+## Dataset and methodology
+
+The project uses the Kaggle Fruit Classification Dataset, which contains labelled images across 100 fruit categories. The raw archive is excluded from version control.
+
+### Data preparation
+
+- Construct a stratified training and validation split with a fixed random seed of 42.
+- Reserve the separate labelled validation CSV as the external evaluation partition.
+- Screen perceptual duplicates using difference hashes, remove conflicting groups and retain representative images with evaluation partitions prioritised.
+- Standardise RGB images to 160 × 160 pixels for the transfer-learning models.
+
+Duplicate screening is a heuristic; it cannot guarantee that visually related photographs or different views of the same specimen are separated.
+
+### Model development
+
+The experiments compare an archived CNN baseline with MobileNetV3Small and EfficientNetB0. Pretrained ImageNet feature extractors are used with classification heads trained on the fruit dataset. Feature standardisation is fitted on training data, with dropout, AdamW, learning-rate reduction and early stopping based on validation loss.
+
+The selected classifier is exported to ONNX and numerically checked against its training implementation.
+
+### Evaluation and calibration
+
+The evaluation workflow measures top-1, top-3 and top-5 accuracy, macro F1, per-class performance and calibration error. Temperature scaling is fitted on validation logits, and an acceptance threshold is selected using validation data.
+
+The held-out results describe performance on the audited dataset. They do not establish accuracy on new phone photographs or previously unseen fruit categories. Prior use of the public evaluation split and the unknown training history of the archived CNN also limit the independence of baseline comparisons.
+
+## Project structure
+
+```text
+fruition/
+├── app.py                     # FastAPI application
+├── model/                     # ONNX model files and metadata
+├── src/                       # Inference and application modules
+├── static/                    # Browser assets
+├── templates/                 # Jinja2 templates
+├── training/                  # Dataset audit, training and evaluation
+├── notebooks/                 # Research notebooks
+├── reports/                   # Model evaluation and supporting reports
+├── tests/                     # Automated and browser tests
+├── test_images/               # Sample images for inference testing
+├── .github/workflows/         # CI workflows
+├── .env.example               # Example environment configuration
+├── .python-version
+├── .vercelignore
+├── requirements.txt           # Inference and application dependencies
+├── requirements-training.txt  # Training dependencies
+├── vercel.json
+└── README.md
+```
 
 ## Run locally
 
-Use Python 3.12 for the intended hosting environment. From the repository root in PowerShell run
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/hameedaah/fruition.git
+cd fruition
+```
+
+### 2. Create a Python 3.12 environment
+
+Windows (PowerShell):
 
 ```powershell
 python -m venv .venv
-.venv/Scripts/python -m pip install -r requirements.txt
-.venv/Scripts/python -m uvicorn app:app --reload
+.\.venv\Scripts\Activate.ps1
 ```
 
-Open [Fruition](http://127.0.0.1:8000) or the [interactive API documentation](http://127.0.0.1:8000/docs). Camera access requires localhost or HTTPS and browser permission.
+macOS/Linux:
 
-FastAPI serves the Jinja2 template and static browser assets. Pillow handles orientation, RGB conversion and bilinear resizing. ONNX Runtime performs CPU inference. A model consists of a matching ONNX file and JSON metadata under `model/`. Set `FRUIT_MODEL` to the file stem to override the default and restart. The baseline ONNX export is included for comparison. The original H5 checkpoint stays local.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
 
-No API key is needed for classification. Local chat recognises requests for similar fruits and smoothie recipes and otherwise returns reference information. To enable generative chat, copy `.env.example` to `.env` and set both `GOOGLE_API_KEY` and `GEMINI_MODEL` to an available model on your account. Keep credentials server-side. Questions and the selected label go to Google when enabled. Photos are sent to FastAPI for inference and are not sent to Gemini by this app. If the provider fails, local responses remain available.
+### 3. Install runtime dependencies
 
-## API
+```bash
+python -m pip install -r requirements.txt
+```
 
-| Route | Behaviour |
-| --- | --- |
-| GET /health | Loads the model and reports its architecture and class count |
-| POST /predict | Multipart field `file`, up to 4,000,000 bytes and 20 megapixels. Returns `name` or `guess`, `confidence` in percent and three `alternatives`. The legacy `accuracy` key mirrors confidence. |
-| POST /chat | JSON with `message` and the last returned `fruit` label. Missing context prompts a new identification. |
+### 4. Configure Gemini
+
+Copy `.env.example` to `.env` and supply the following values:
+
+```dotenv
+GOOGLE_API_KEY=your_google_api_key_here
+GEMINI_MODEL=your_available_gemini_model
+```
+
+Use a Gemini model that is available to your account. Keep API credentials server-side and never commit them. Classification and local reference responses remain available without Gemini credentials or when the provider is unavailable.
+
+### 5. Start the application
+
+```bash
+python -m uvicorn app:app --reload
+```
+
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000) to use the application. 
+
+Camera access requires browser permission and a secure context (localhost or HTTPS).
+
+The default classifier is EfficientNetB0. To use another available model, set `FRUIT_MODEL` to its ONNX filename stem and restart the application. Each model requires its matching JSON metadata in `model/`.
+
+## API endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/health` | Loads the selected model and reports architecture and supported class count |
+| POST | `/predict` | Accepts an image as multipart field `file` and returns predictions, confidence and alternatives |
+| POST | `/chat` | Accepts a message and the selected fruit label and returns a contextual response |
+
+Image uploads are documented as limited to 4,000,000 bytes and 20 megapixels.
 
 ## Reproduce the experiments
 
-Download the [Kaggle Fruit Classification Dataset](https://www.kaggle.com/datasets/icebearogo/fruit-classification-dataset) as `data/fruit.zip`. Keep the original archive structure. Only the labelled train and validation CSVs are used. The dataset's unlabelled test CSV cannot provide accuracy. Keep the local archive and intermediate feature files out of version control.
+Obtain the Kaggle Fruit Classification Dataset through its authorised source and place the archive at `data/fruit.zip`. Preserve its internal file structure. Only the labelled training and validation CSV files are used; the unlabelled test CSV cannot provide accuracy.
 
-```powershell
-.venv/Scripts/python -m pip install -r requirements-training.txt
-.venv/Scripts/python -m training.audit
-.venv/Scripts/python -m training.evaluate baseline valid
-.venv/Scripts/python -m training.features mobile
-.venv/Scripts/python -m training.train mobile
-.venv/Scripts/python -m training.features efficient
-.venv/Scripts/python -m training.train efficient
+With the virtual environment activated:
+
+```bash
+python -m pip install -r requirements-training.txt
+
+python -m training.audit
+python -m training.evaluate baseline valid
+
+python -m training.features mobile
+python -m training.train mobile
+
+python -m training.features efficient
+python -m training.train efficient
 ```
 
-To rebuild the baseline, place the archived H5 at `model/fruit_classifier_model.h5`, run `python -m training.export_baseline` followed by `python -m training.verify_baseline`, then repeat baseline validation. The export and train commands replace their respective generated model pairs. Archive existing pairs before running new experiments. Use a fresh cache directory when switching datasets or preprocessing. Feature extraction downloads ImageNet weights once. Both backbones use 160×160 RGB input, scaled to 0–1 with ImageNet standardisation inside the graph. The frozen features are independent of labels. Fitting uses training-only feature standardisation, dropout, AdamW, learning rate reduction and early stopping on validation loss. The selected head is folded into the ONNX graph and checked against the training implementation.
+After selecting the model using validation results, evaluate the selected candidate using its model stem:
 
-The audit starts with a stratified 80/20 split of 40,000 records using seed 42. The external 5,000 labelled records in val.csv remain reserved for final evaluation. The audit removes conflicting difference-hash groups and keeps one representative per remaining group, favouring evaluation over validation over training. Matching hashes are a screening heuristic. They can merge unrelated images and miss different views of the same fruit. Specimen identity is unavailable. See [audit counts](reports/audit.json).
+```bash
+python -m training.evaluate MODEL test
+```
 
-After comparing validation results run `python -m training.evaluate MODEL test` with the selected model stem. Reports contain top-1, top-3, top-5, macro F1, ten-bin calibration error and per-class metrics. Matrix rows are actual classes, columns are predictions, both in classnames.txt order. Temperature is fitted on validation logits. The acceptance threshold is the first 0.01 increment from 0.50 with at least 100 validation matches and 90% precision among accepted examples, or 1.0 if none qualifies. This does not detect unknown objects. The external test split is needed to assess calibration independently.
+Replace `MODEL` with the selected model stem from the model metadata.
 
-For an optional second stage run `python -m training.finetune mobile --epochs 10` or replace mobile with efficient. It writes a separate candidate with a `_tuned` suffix. Only training images receive horizontal flips, rotation, translation, zoom and mild colour variation. The last two feature blocks and head train at 1e-5 with frozen batch normalisation statistics. This stage is compute-intensive. Select candidates by validation before obtaining independent evaluation data.
+To recreate the archived baseline, place the original H5 checkpoint at `model/fruit_classifier_model.h5` and run:
 
-## Historical results
+```bash
+python -m training.export_baseline
+python -m training.verify_baseline
+```
 
-The [original Keras notebook](notebooks/cnn-fruit-classifier.ipynb) recorded 35.71% peak validation accuracy, 34.61% at minimum validation loss, and 34.58% on the original external 5,000 images. Its 16/32/64-filter CNN differs from the archived H5 with 32/64/128 filters and a 256-unit dense layer. The H5 training history is unknown, so overlap with evaluation data cannot be ruled out. The notebook is historical and uses Kaggle paths plus TensorFlow, pandas, matplotlib and seaborn in a separate environment.
+The export and training commands can replace generated model artefacts. Archive existing model pairs before retraining. Feature extraction requires access to pretrained ImageNet weights. Use a fresh feature cache when changing datasets or preprocessing.
 
-## Tests
+Optional fine-tuning can be performed with:
 
-With training dependencies installed run `python -m unittest discover -s tests -v`. For browser testing serve the app on port 8097 and run `node tests/browser.mjs` with Node 24 and Chrome. Set CHROME to the browser executable if necessary. The 23 unlabelled sample photos cover inference and response structure only.
+```bash
+python -m training.finetune efficient --epochs 10
+```
 
-## Hosting
+Fine-tuned candidates use a separate `_tuned` suffix and should be selected using validation results.
 
-Vercel should build the root FastAPI project with Python 3.12 and runtime requirements only. The CLI exclusion file omits datasets, notebooks, training dependencies and the archived H5. Verify the generated bundle size, cold start, /health, a camera upload and chat on a preview before promoting to production. Keep provider credentials in the hosting environment. Use provider quotas and request limits before enabling paid public chat. No live URL is implied by this configuration.
+## Testing
+
+With the training dependencies installed, run the automated tests:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+For browser tests, start the application on port 8097:
+
+```bash
+python -m uvicorn app:app --port 8097
+```
+
+In a separate terminal, run the browser test script using Node 24 and Chrome:
+
+```bash
+node tests/browser.mjs
+```
+
+Set `CHROME` to the browser executable if required. Sample unlabelled photographs are used for inference and response-structure testing, not accuracy measurement.
+
+## Deployment
+
+Fruition is deployed on Vercel as a FastAPI application using Python 3.12 and ONNX Runtime. Runtime dependencies are separated from training dependencies, and deployment exclusions keep raw datasets, notebooks and archived training checkpoints outside the production bundle.
+
+Configure `GOOGLE_API_KEY` and `GEMINI_MODEL` through the deployment environment rather than committing credentials. Monitor API usage and configure provider limits before making public generative chat available.
+
+## Limitations and future work
+
+- The classifier ranks known classes and cannot reliably reject unfamiliar objects.
+- Lighting, backgrounds, camera quality and fruit appearance can affect predictions.
+- Performance on the dataset is not equivalent to performance in real-world agricultural settings.
+- Nutritional and recipe information is general educational content, not medically reviewed advice. Do not use the classifier to determine whether an unidentified fruit is safe to eat.
+
+Future work includes independent field-image evaluation, unknown-class detection, expanded produce coverage and additional calibration testing.
