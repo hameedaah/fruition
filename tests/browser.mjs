@@ -41,15 +41,25 @@ try {
     }
     throw Error("Timeout "+expression+" "+await run("document.body.innerText"));
   }
-  await call("Page.navigate",{url:"http://127.0.0.1:8097/"});
+  await call("Page.navigate",{url:process.env.TEST_URL || "http://127.0.0.1:8097/"});
   await until("document.readyState==='complete' && !!document.querySelector('#fileInput')");
   const {root}=await call("DOM.getDocument");
   const {nodeId}=await call("DOM.querySelector",{nodeId:root.nodeId,selector:"#fileInput"});
   await call("DOM.setFileInputFiles",{nodeId,files:[resolve("test_images/1010.jpg")]});
   await until("fileStatus.textContent.includes('Ready')");
   await run("submitBtn.click()");
-  await until("!resultContainer.hidden && percent.textContent.includes('Confidence')");
-  await run("chatInput.value='similar fruits';chatForm.requestSubmit()");
+  await until("!resultContainer.hidden && percent.textContent.includes('confidence')");
+  await run("window.realFetch = window.fetch");
+  for (const [score,level,colour] of [[40,"low","rgb(255, 154, 148)"],[65,"moderate","rgb(255, 207, 112)"],[87.13,"high","rgb(189, 239, 173)"]]) {
+    const body = {confidence:score, alternatives:[], ...(score<65 ? {guess:"Grape"} : {name:"Grape",full_details:"Example"})};
+    await run(`window.fetch = async () => Response.json(${JSON.stringify(body)});submitBtn.click()`);
+    await until(`percent.textContent.includes('${score}%') && !submitBtn.disabled`);
+    assert.equal(await run("percent.dataset.level"),level);
+    assert.equal(await run("getComputedStyle(percent).color"),colour);
+    assert.equal(await run("getComputedStyle(chatForm).display==='none'"),score<65);
+    if(score<65) assert.equal(await run("resultText.textContent"),"No reliable match");
+  }
+  await run("window.fetch=window.realFetch;chatInput.value='How do I store this?';chatForm.requestSubmit()");
   await until("!!document.querySelector('.bot-msg')");
   await call("Emulation.setDeviceMetricsOverride",{width:375,height:780,deviceScaleFactor:1,mobile:true});
   assert.ok(await run("document.documentElement.scrollWidth<=375"));

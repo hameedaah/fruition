@@ -73,4 +73,4 @@ def predict(file: UploadFile):
 def chat(message: ChatMessage):
     if message.fruit and message.fruit.lower() not in BENEFITS:
         raise HTTPException(422, "Unknown fruit.")
-    return {"response": answer(message.fruit, message.message.strip() or "Tell me about this fruit.")}
+    return answer(message.fruit, message.message.strip() or "Tell me about this fruit.")

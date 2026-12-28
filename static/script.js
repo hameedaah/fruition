@@ -99,13 +99,19 @@ el("uploadForm").onsubmit = async event => {
   try {
     const data = await post("/predict", {body: form});
     if (generation !== current) return;
-    fruit = data.name || data.guess;
+    fruit = data.name || null;
     el("chatMessages").replaceChildren();
-    el("resultText").textContent = (data.guess ? "Possible match · " : "") + fruit.replaceAll("_", " ");
-    el("percent").textContent = "Confidence " + data.confidence + "%";
-    el("alternatives").textContent = "Other matches · " + data.alternatives.slice(1)
-      .map(x => x.name.replaceAll("_"," ") + " " + x.confidence + "%").join(" · ");
-    el("full_details").textContent = data.full_details || "Low confidence. Try a closer photo in better light.";
+    el("chatForm").hidden = !fruit;
+    el("resultText").textContent = fruit ? fruit.replaceAll("_", " ") : "No reliable match";
+    const level = !fruit ? "low" : data.confidence < 85 ? "moderate" : "high";
+    const label = {low: "Low", moderate: "Moderate", high: "High"}[level];
+    el("percent").dataset.level = level;
+    el("percent").textContent = label + " confidence ? " + data.confidence + "%";
+    el("alternatives").hidden = !fruit;
+    el("alternatives").textContent = fruit ? "Other matches ? " + data.alternatives.slice(1)
+      .map(x => x.name.replaceAll("_"," ") + " " + x.confidence + "%").join(" ? ") : "";
+    el("full_details").textContent = data.full_details ||
+      "This may be a non-fruit or an unfamiliar variety. Try a close-up of one fruit in good light.";
     el("resultContainer").hidden = false;
     statusLine.textContent = "";
     el("resultContainer").scrollIntoView({block:"nearest"});
@@ -132,7 +138,7 @@ el("chatForm").onsubmit = async event => {
   try {
     const data = await post("/chat", {headers: {"Content-Type":"application/json"},
       body: JSON.stringify({message: question, fruit})});
-    if (generation === current) message(data.response, "bot-msg");
+    if (generation === current) message((data.source === "local" ? "Local guide ? " : "Gemini ? ") + data.response, "bot-msg");
   } catch {
     if (generation === current) message("Unable to answer. Please try again.", "bot-msg");
   }

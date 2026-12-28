@@ -79,3 +79,29 @@ class TestAPI(unittest.TestCase):
                     ranked = model.rank(Image.new(mode,(170,93)))
                     self.assertEqual(len(ranked), 3)
                     self.assertTrue(1 >= ranked[0][1] >= ranked[1][1] >= ranked[2][1] >= 0)
+
+    @patch.dict(os.environ, {"GOOGLE_API_KEY":"fake", "GEMINI_MODEL":"test"})
+    @patch("src.services.client")
+    def test_chat_bad_request(self, mock):
+        error = ValueError("sensitive error message")
+        error.code = 400
+        error.response_json = {"error":{"details":[{"reason":"API_KEY_INVALID"}]}}
+        mock.return_value.models.generate_content.side_effect = error
+        with self.assertLogs(level="WARNING") as logs:
+            reply = client.post("/chat", json={"fruit":"Grape", "message":"how do I store this?"}).json()
+        self.assertEqual(reply["source"], "local")
+        self.assertIn("refrigerator", reply["response"])
+        self.assertIn("HTTP=400 reason=API_KEY_INVALID", logs.output[0])
+        self.assertNotIn("sensitive", logs.output[0])
+
+    @patch.dict(os.environ, {"GOOGLE_API_KEY":"fake", "GEMINI_MODEL":"test"})
+    @patch("src.services.client")
+    def test_chat_success(self, mock):
+        mock.return_value.models.generate_content.return_value.text = "Example"
+        reply = client.post("/chat", json={"fruit":"Grape", "message":"How do I store this?"})
+        self.assertEqual(reply.json(), {"response":"Example", "source":"gemini"})
+
+    @patch.dict(os.environ, {"GOOGLE_API_KEY":""})
+    def test_missing_storage_guidance(self):
+        reply = client.post("/chat", json={"fruit":"Mango", "message":"how do I store this?"})
+        self.assertIn("don't have local storage guidance", reply.json()["response"])
